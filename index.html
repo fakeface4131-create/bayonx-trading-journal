@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#0b0e13"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><title>BAYONX Trading Journal</title>
+<style>
+:root{--bg:#0b0e13;--panel:#141a22;--panel2:#1b2430;--line:#283342;--gold:#d6ad58;--txt:#edf1f5;--muted:#91a0b1;--green:#39c98a;--red:#ff6b72}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:22px 18px 16px;background:linear-gradient(140deg,#171d27,#0b0e13);border-bottom:1px solid var(--line)}.brand{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:3px}.head{display:flex;align-items:center;justify-content:space-between;margin-top:5px}h1{font-size:23px;margin:0}small,.muted{color:var(--muted)}main{padding:16px;max-width:760px;margin:auto}.tabs{display:flex;gap:8px;margin-bottom:16px}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:12px;padding:11px 14px;font-weight:650}.tab.active,.primary{background:var(--gold);color:#17130a;border-color:var(--gold)}.tab{flex:1}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:22px;display:block;margin-top:5px}.section{margin:18px 0 10px;font-size:16px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input,select,textarea{width:100%;padding:12px;background:#0e141c;border:1px solid var(--line);border-radius:11px;color:var(--txt);font:inherit}textarea{min-height:76px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}.trade{margin:10px 0;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.tradeTop{display:flex;justify-content:space-between;gap:8px}.pill{font-size:11px;border-radius:30px;padding:4px 9px;background:#233044;color:var(--muted)}.profit{color:var(--green)}.loss{color:var(--red)}.hidden{display:none!important}.empty{text-align:center;padding:28px;color:var(--muted)}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}button:active{transform:scale(.98)}.danger{color:var(--red)}@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header><div class="brand">BAYONX</div><div class="head"><h1>Trading Journal</h1><small id="today"></small></div><small>Catat keputusan. Evaluasi proses. Lindungi modal.</small></header>
+<main>
+<div class="tabs"><button class="tab active" data-tab="dash">Dashboard</button><button class="tab" data-tab="form">+ Jurnal</button><button class="tab" data-tab="history">Riwayat</button></div>
+<section id="dash">
+<div class="grid">
+<div class="stat"><span>Total transaksi</span><b id="s-total">0</b></div>
+<div class="stat"><span>Win rate</span><b id="s-win">0%</b></div>
+<div class="stat"><span>Net hasil</span><b id="s-net">0</b></div>
+<div class="stat"><span>Profit / Loss</span><b id="s-wl">0 / 0</b></div>
+</div>
+<h3 class="section">Transaksi terbaru</h3><div id="recent"></div>
+<p class="note">Data disimpan di perangkat ini. Ekspor cadangan secara berkala agar data tidak hilang jika aplikasi dihapus atau data aplikasi dibersihkan.</p>
+<div class="actions"><button onclick="exportJSON()">Backup JSON</button><button onclick="exportCSV()">Ekspor CSV</button><button onclick="document.getElementById('importFile').click()">Impor backup</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importJSON(event)"></div>
+</section>
+<section id="form" class="hidden">
+<h3 class="section" id="formTitle">Jurnal transaksi baru</h3>
+<form id="tradeForm">
+<input type="hidden" id="editId">
+<div class="two"><div class="field"><label>Tanggal & waktu</label><input id="date" type="datetime-local" required></div><div class="field"><label>Pair</label><input id="pair" value="XAUUSD" required></div></div>
+<div class="two"><div class="field"><label>Arah</label><select id="direction"><option>BUY</option><option>SELL</option></select></div><div class="field"><label>Timeframe entry</label><select id="tf"><option>M1</option><option selected>M5</option><option>M15</option><option>M30</option><option>H1</option></select></div></div>
+<div class="two"><div class="field"><label>Sesi market</label><select id="session"><option>Asia</option><option>London</option><option>New York</option><option>Overlap London–New York</option><option>Lainnya</option></select></div><div class="field"><label>Hasil</label><select id="result"><option>Profit</option><option>Loss</option><option>Break Even</option></select></div></div>
+<div class="two"><div class="field"><label>Nominal hasil (angka)</label><input id="amount" type="number" step="any" placeholder="Contoh: 15.5" required></div><div class="field"><label>Satuan</label><select id="unit"><option>USD</option><option>USC</option><option>SAR</option><option>IDR</option></select></div></div>
+<div class="two"><div class="field"><label>Harga entry</label><input id="entry" type="number" step="any" placeholder="Opsional"></div><div class="field"><label>Stop Loss</label><input id="sl" type="number" step="any" placeholder="Opsional"></div></div>
+<div class="two"><div class="field"><label>Take Profit</label><input id="tp" type="number" step="any" placeholder="Opsional"></div><div class="field"><label>Lot</label><input id="lot" type="number" step="any" placeholder="Opsional"></div></div>
+<div class="field"><label>Kondisi trend & struktur market</label><input id="trend" placeholder="Bullish / bearish / sideways; HH-HL atau LH-LL"></div>
+<div class="field"><label>Area penting & indikator</label><textarea id="indicators" placeholder="Support/resistance, supply-demand, EMA, ADX, Fractal, RVI..."></textarea></div>
+<div class="field"><label>Alasan entry / konfirmasi candle</label><textarea id="reason" placeholder="Mengapa entry ini valid menurut strategimu?" required></textarea></div>
+<div class="field"><label>Emosi saat trading</label><select id="emotion"><option>Tenang dan objektif</option><option>Takut kehilangan peluang</option><option>Terburu-buru</option><option>Serakah</option><option>Ingin balas dendam</option><option>Ragu-ragu</option></select></div>
+<div class="field"><label>Apakah sesuai strategi?</label><select id="compliant"><option>Ya, sesuai aturan</option><option>Tidak, melanggar aturan</option><option>Sebagian</option></select></div>
+<div class="field"><label>Kesalahan / perubahan SL-TP / perilaku</label><textarea id="mistake" placeholder="Tuliskan apa yang salah, atau 'Tidak ada'."></textarea></div>
+<div class="field"><label>Pelajaran & perbaikan berikutnya</label><textarea id="lesson" placeholder="Apa yang akan kamu lakukan berbeda?"></textarea></div>
+<div class="actions"><button class="primary" type="submit">Simpan transaksi</button><button type="button" onclick="resetForm();showTab('dash')">Batal</button></div>
+</form></section>
+<section id="history" class="hidden"><h3 class="section">Riwayat transaksi</h3><div class="field"><label>Filter bulan</label><input id="filterMonth" type="month" onchange="render()"></div><div id="historyList"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id); let trades=JSON.parse(localStorage.getItem('bayonx_trades')||'[]');
+const fields=['date','pair','direction','tf','session','result','amount','unit','entry','sl','tp','lot','trend','indicators','reason','emotion','compliant','mistake','lesson'];
+function save(){localStorage.setItem('bayonx_trades',JSON.stringify(trades));render()}
+function showTab(t){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(t).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='form'&&!$('editId').value){$('date').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function fmt(n){return Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:2})}
+function item(t){let cls=t.result==='Profit'?'profit':t.result==='Loss'?'loss':'';return `<div class="trade"><div class="tradeTop"><b>${esc(t.pair)} · ${esc(t.direction)} · ${esc(t.tf)}</b><span class="pill">${esc(t.result)}</span></div><div style="margin:8px 0"><b class="${cls}">${t.result==='Loss'?'-':t.result==='Profit'?'+':''}${fmt(t.amount)} ${esc(t.unit)}</b> <small>· ${new Date(t.date).toLocaleString('id-ID')}</small></div><small>${esc(t.reason||'')}</small><div class="actions"><button onclick="editTrade('${t.id}')">Edit</button><button onclick="deleteTrade('${t.id}')" class="danger">Hapus</button></div></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let list=[...trades].sort((a,b)=>b.date.localeCompare(a.date));let wins=list.filter(t=>t.result==='Profit').length,losses=list.filter(t=>t.result==='Loss').length,net=list.reduce((s,t)=>s+(t.result==='Profit'?1:t.result==='Loss'?-1:0)*Number(t.amount),0);$('s-total').textContent=list.length;$('s-win').textContent=(wins+losses?Math.round(wins/(wins+losses)*100):0)+'%';$('s-net').textContent=fmt(net);$('s-wl').textContent=wins+' / '+losses;$('recent').innerHTML=list.slice(0,3).map(item).join('')||'<div class="empty">Belum ada transaksi. Tambahkan jurnal pertamamu.</div>';let m=$('filterMonth').value;let filtered=m?list.filter(t=>t.date.slice(0,7)===m):list;$('historyList').innerHTML=filtered.map(item).join('')||'<div class="empty">Belum ada data untuk periode ini.</div>'}
+$('tradeForm').onsubmit=e=>{e.preventDefault();let obj={};fields.forEach(f=>obj[f]=$(f).value.trim());obj.amount=Number(obj.amount);obj.id=$('editId').value||String(Date.now());let i=trades.findIndex(t=>t.id===obj.id);if(i>=0)trades[i]=obj;else trades.push(obj);save();resetForm();showTab('dash')};
+function resetForm(){ $('tradeForm').reset();$('editId').value='';$('pair').value='XAUUSD';$('tf').value='M5';$('formTitle').textContent='Jurnal transaksi baru'}
+function editTrade(id){let t=trades.find(x=>x.id===id);if(!t)return;fields.forEach(f=>$(f).value=t[f]??'');$('editId').value=id;$('formTitle').textContent='Edit transaksi';showTab('form')}
+function deleteTrade(id){if(confirm('Hapus transaksi ini?')){trades=trades.filter(t=>t.id!==id);save()}}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function exportJSON(){download('bayonx-journal-backup.json',JSON.stringify(trades,null,2),'application/json')}
+function exportCSV(){let rows=[fields];trades.forEach(t=>rows.push(fields.map(f=>String(t[f]??'').replace(/"/g,'""'))));download('bayonx-trading-journal.csv',rows.map(r=>r.map(v=>'"'+v+'"').join(',')).join('\n'),'text/csv')}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('Impor '+d.length+' transaksi? Data yang memiliki ID sama akan diperbarui.')){let map=new Map(trades.map(t=>[t.id,t]));d.forEach(t=>map.set(t.id||String(Date.now()+Math.random()),t));trades=[...map.values()];save();alert('Backup berhasil diimpor.')}}catch(_){alert('File backup tidak valid.')}e.target.value=''};r.readAsText(f)}
+$('today').textContent=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});render();
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script></body></html>
