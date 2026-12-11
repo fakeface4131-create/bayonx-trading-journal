@@ -1,0 +1,1 @@
+# bayonx-trading-journal
